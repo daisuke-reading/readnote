@@ -31,6 +31,7 @@ button{font:inherit;cursor:pointer}
 .dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .dot{aspect-ratio:1;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--sub)}
 .dot.on{background:var(--ok);color:#fff}.dot.today{outline:2px solid var(--acc)}.dot.fut{opacity:.35}
+.wk{border:0;font:inherit;font-size:11px;line-height:1.25;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.wk.sel{outline:2px solid var(--acc)}
 .wt{white-space:pre-wrap;font-size:17px;line-height:1.7}
 .meta{margin-top:8px;font-size:12px;color:var(--sub)}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;background:hsl(var(--h) 60% 50% / .2);color:var(--ink);margin-right:6px}
@@ -79,23 +80,27 @@ function delWord(id){words=words.filter(w=>w.id!==id);persist('words',{id},true)
 function streak(){let d=new Date();if(!days[key(d)])d=addDays(d,-1);let n=0;while(days[key(d)]){n++;d=addDays(d,-1)}return n}
 function best(){let b=0,c=0,p=null;for(const k of Object.keys(days).sort()){const d=new Date(k+'T00:00:00');c=(p&&Math.round((d-p)/864e5)===1)?c+1:1;if(c>b)b=c;p=d}return b}
 function lastBook(){const l=Object.values(days).filter(x=>x.book).sort((a,b)=>b.id.localeCompare(a.id))[0];return l?l.book:''}
+const selKey=()=>S.sel||key(new Date());
+const selDate=()=>new Date(selKey()+'T00:00:00');
+const isToday=()=>selKey()===key(new Date());
 const DEF_PLAN=['諸会衆への手紙（ローマからユダ）','躍動的な歴史（創世記からエステル）','イエスの生涯と教え（マタイからヨハネ）','初期クリスチャン（使徒）','預言と道徳上の指針（イザヤからマラキ，啓示）','感動的な詩歌（ヨブ，詩編，ソロモンの歌）','生活に役立つ知恵（格言，伝道の書）'];
 const getPlan=()=>(plan&&plan.length===7)?plan:DEF_PLAN;
 function planCard(){
-  const p=getPlan(),dn='日月火水木金土',wd=new Date().getDay();
+  const p=getPlan(),dn='日月火水木金土',sd=selDate(),wd=sd.getDay();
   if(S.pe)return `<div class="card"><b>週の予定を編集</b>${S.pd.map((x,i)=>`<div class="sub" style="margin-top:8px">${dn[i]}曜日</div><input class="pin" data-i="${i}" value="${esc(x)}">`).join('')}<button class="btn" data-act="plansave">保存する</button><button class="lnk" data-act="planreset">初期の予定に戻す</button><button class="lnk" data-act="plancancel" style="margin-left:12px">キャンセル</button></div>`;
-  return `<div class="card"><div class="sub">今日（${dn[wd]}曜日）の予定</div><div style="font-size:18px;font-weight:700;margin:2px 0 8px">${esc(p[wd])}</div><div class="row"><button class="chip" data-act="planfill">読んだ箇所に入力</button><button class="chip" data-act="planedit">予定を編集</button></div></div>`;
+  return `<div class="card"><div class="sub">${isToday()?'今日':(sd.getMonth()+1)+'/'+sd.getDate()}（${dn[wd]}曜日）の予定</div><div style="font-size:18px;font-weight:700;margin:2px 0 8px">${esc(p[wd])}</div><div class="row"><button class="chip" data-act="planfill">読んだ箇所に入力</button><button class="chip" data-act="planedit">予定を編集</button></div></div>`;
 }
 function viewToday(){
-  const t=key(new Date()),d=days[t],now=new Date(),wd='日月火水木金土';
-  let dots='';for(let i=6;i>=0;i--){const x=addDays(now,-i);dots+=`<div class="dot ${days[key(x)]?'on':''} ${i===0?'today':''}">${wd[x.getDay()]}</div>`}
+  const sk=selKey(),d=days[sk],now=new Date(),wd='日月火水木金土',td=isToday(),sd=selDate();
+  const lbl=td?'今日':(sd.getMonth()+1)+'/'+sd.getDate()+'('+wd[sd.getDay()]+')';
+  let dots='';for(let i=6;i>=0;i--){const x=addDays(now,-i),k=key(x);dots+=`<button class="dot wk ${days[k]?'on':''} ${k===sk?'sel':''}" data-act="seld" data-v="${k}"><span>${wd[x.getDay()]}</span><span>${x.getDate()}</span></button>`}
   return `<h1>読書ノート</h1>
-  <div class="card"><div class="sub">連続記録</div><div class="big">${streak()}<span style="font-size:16px"> 日</span></div><div style="margin-top:12px" class="dots">${dots}</div></div>
-  ${planCard()}<div class="card"><b>${d?'今日は記録済み ✓':'今日は読みましたか?'}</b>
+  <div class="card"><div class="sub">連続記録</div><div class="big">${streak()}<span style="font-size:16px"> 日</span></div><div style="margin:12px 0 8px" class="dots">${dots}</div><div class="sub">日付をタップすると、書き忘れた日の記録もできます</div></div>
+  ${planCard()}<div class="card"><b>${d?lbl+'は記録済み ✓':lbl+'は読みましたか?'}</b>
   <input id="book" placeholder="読んだ箇所(例:詩編 23編)" value="${esc(d?d.book:'')}">
-  <button class="btn" data-act="save">${d?'更新する':'今日の読書を記録する'}</button>
-  ${d?`<button class="lnk" data-act="undo">${S.arm==='undo'?'本当に取り消す':'今日の記録を取り消す'}</button>`:''}</div>
-  <button class="btn ghost" data-act="goadd">今日の箇所から言葉を保存する</button>`;
+  <button class="btn" data-act="save">${d?'更新する':lbl+'の読書を記録する'}</button>
+  ${d?`<button class="lnk" data-act="undo">${S.arm==='undo'?'本当に取り消す':lbl+'の記録を取り消す'}</button>`:''}</div>
+  <button class="btn ghost" data-act="goadd">${lbl}の箇所から言葉を保存する</button>`;
 }
 function filtered(){const q=S.q.trim().toLowerCase();return words.filter(w=>(S.tag==='all'||wtags(w).includes(S.tag))&&(!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q)))}
 function wcard(w){
@@ -152,16 +157,17 @@ function render(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
   if(a==='tab'){S.tab=v;S.arm=null;S.form=false}
-  else if(a==='save'){putDay({id:key(new Date()),book:$('#book').value.trim()});toast('記録しました ✓')}
-  else if(a==='undo'){if(S.arm==='undo'){delDay(key(new Date()));S.arm=null}else S.arm='undo'}
-  else if(a==='goadd'){S.tab='words';S.form=true;S.draft={text:'',tags:'',book:(days[key(new Date())]||{}).book||''}}
+  else if(a==='save'){putDay({id:selKey(),book:$('#book').value.trim()});toast('記録しました ✓')}
+  else if(a==='undo'){if(S.arm==='undo'){delDay(selKey());S.arm=null}else S.arm='undo'}
+  else if(a==='goadd'){S.tab='words';S.form=true;S.draft={text:'',tags:'',book:(days[selKey()]||{}).book||''}}
   else if(a==='pickcat'){const l=parseTags(S.draft.tags),i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);S.draft.tags=l.map(x=>'#'+x).join(' ')+(l.length?' ':'')}
   else if(a==='cancel'){S.form=false}
   else if(a==='saveword'){const x=S.draft;if(!x.text.trim()){toast('言葉を入力してください');return}
     putWord({id:'w'+Date.now().toString(36),text:x.text.trim(),tags:parseTags(x.tags),book:x.book.trim(),ts:Date.now()});S.form=false;toast('保存しました')}
   else if(a==='filter'){S.tag=v;S.rand=null;S.tab='words';S.form=false}
   else if(a==='mprev'){S.cm--}
-  else if(a==='planfill'){const b=$('#book');if(b)b.value=getPlan()[new Date().getDay()];return}
+  else if(a==='planfill'){const b=$('#book');if(b)b.value=getPlan()[selDate().getDay()];return}
+  else if(a==='seld'){S.sel=v;S.arm=null}
   else if(a==='planedit'){S.pe=true;S.pd=[...getPlan()]}
   else if(a==='plansave'){plan=S.pd.map(x=>x.trim());S.pe=false;persist('settings',{id:'plan',plan});toast('予定を保存しました')}
   else if(a==='planreset'){S.pd=[...DEF_PLAN]}
