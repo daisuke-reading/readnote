@@ -131,13 +131,13 @@ const BK=[['創世記','創'],['出エジプト記','出エジプト','出'],['�
 const BKN=[];BK.forEach((a,i)=>a.forEach(n=>BKN.push([n,i])));BKN.sort((a,b)=>b[0].length-a[0].length);
 function refKey(b){b=(b||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();for(const x of BKN)if(b.startsWith(x[0])){const m=b.slice(x[0].length).match(/\d+/);return x[1]*1000+(m?+m[0]:0)}return 1e6}
 function sortWords(l){const a=[...l];if(S.sort==='bible')a.sort((x,y)=>refKey(x.book)-refKey(y.book)||x.ts-y.ts);else if(S.sort==='old')a.sort((x,y)=>x.ts-y.ts);else a.sort((x,y)=>y.ts-x.ts);return a}
-function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${S.vm==='new'?wtags(w).map(t=>`<span class="tag" style="--h:${hue(t)}">#${esc(t)}</span>`).join('')+(wtags(w).length?'· ':''):''}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}">編集</button></div>`}
+function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${wtags(w).map(t=>`<span class="tag" style="--h:${hue(t)};font-size:12px">#${esc(t)}</span>`).join('')}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}">編集</button></div>`}
 function reviewBody(){
   const q=S.q.trim().toLowerCase();
   const f=words.filter(w=>!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q));
   if(!f.length)return `<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する聖句がありません':'まだ聖句がありません'}</div>`;
   if(S.vm==='new')return sortWords(f).map(revItem).join('');
-  const sec=(t,l)=>{const open=!S.fold[t];return `<button class="gh" data-act="fold" data-v="${esc(t)}"><span${t==='__none__'?'':` class="tag" style="--h:${hue(t)};font-size:15px;padding:3px 14px;margin:0"`}>${t==='__none__'?'タグなし':'#'+esc(t)}</span><span class="sub">${l.length} ${open?'▾':'▸'}</span></button>${open?sortWords(l).map(revItem).join(''):''}`};
+  const sec=(t,l)=>{const open=!S.fold[t];return `<button class="gh" data-act="fold" data-v="${esc(t)}"><span>${t==='__none__'?'タグなし':'#'+esc(t)}</span><span class="sub">${l.length} ${open?'▾':'▸'}</span></button>${open?sortWords(l).map(revItem).join(''):''}`};
   const none=f.filter(w=>!wtags(w).length);
   return allTags().filter(t=>f.some(w=>wtags(w).includes(t))).map(t=>sec(t,f.filter(w=>wtags(w).includes(t)))).join('')+(none.length?sec('__none__',none):'');
 }
