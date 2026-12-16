@@ -38,6 +38,7 @@ button{font:inherit;cursor:pointer}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .rv .wt{font-size:16px}
+.ref{font-size:16px;font-weight:700;color:var(--acc);margin-bottom:6px}
 .gh{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--acc);font-weight:700;font-size:16px;padding:12px 2px;margin:10px 0 8px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tab{flex:1;background:none;border:0;padding:12px 0;color:var(--sub);font-size:13px}
@@ -64,7 +65,7 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtd=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()};
 let days={},words=[],plan=null,mode='local',db=null,base='';
-let S={tab:'today',tag:'all',q:'',form:false,rand:null,arm:null,cm:0,vm:'tag',fold:{},pe:false,pd:[],draft:{text:'',tl:[],ti:'',book:''}};
+let S={tab:'today',tag:'all',q:'',form:false,rand:null,arm:null,cm:0,vm:'tag',sort:'new',fold:{},pe:false,pd:[],draft:{text:'',tl:[],ti:'',book:''}};
 const LS='readnote1';
 try{const d=JSON.parse(localStorage.getItem(LS)||'{}');days=d.days||{};words=d.words||[];plan=Array.isArray(d.plan)?d.plan:null}catch(e){}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({days,words,plan}))}catch(e){}}
@@ -100,11 +101,11 @@ function viewToday(){
   <input id="book" placeholder="読んだ箇所(例:詩編 23編)" value="${esc(d?d.book:'')}">
   <button class="btn" data-act="save">${d?'更新する':lbl+'の読書を記録する'}</button>
   ${d?`<button class="lnk" data-act="undo">${S.arm==='undo'?'本当に取り消す':lbl+'の記録を取り消す'}</button>`:''}</div>
-  <button class="btn ghost" data-act="goadd">${lbl}の箇所から言葉を保存する</button>`;
+  <button class="btn ghost" data-act="goadd">言葉を保存する</button>`;
 }
 function filtered(){const q=S.q.trim().toLowerCase();return words.filter(w=>(S.tag==='all'||wtags(w).includes(S.tag))&&(!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q)))}
 function wcard(w){
-  return `<div class="card"><div class="wt">${esc(w.text)}</div><div class="meta">${wtags(w).map(t=>`<button class="tag" style="--h:${hue(t)};border:0;font:inherit;font-size:12px" data-act="filter" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}${w.book?esc(w.book)+' · ':''}${fmtd(w.ts)}</div><button class="lnk" data-act="delw" data-v="${esc(w.id)}">${S.arm===w.id?'本当に削除':'削除'}</button></div>`}
+  return `<div class="card">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${wtags(w).map(t=>`<button class="tag" style="--h:${hue(t)};border:0;font:inherit;font-size:12px" data-act="filter" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}${fmtd(w.ts)}</div><button class="lnk" data-act="delw" data-v="${esc(w.id)}">${S.arm===w.id?'本当に削除':'削除'}</button></div>`}
 function listHtml(){const f=filtered();return f.length?f.map(wcard).join(''):`<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する言葉がありません':'まだ言葉がありません。読んで心に残った言葉を保存しましょう。'}</div>`}
 function viewWords(){
   const dr=S.draft;
@@ -124,19 +125,24 @@ function viewWords(){
   ${r?`<div style="border-left:4px solid var(--acc);padding-left:8px;margin-bottom:12px">${wcard(r)}</div>`:''}
   <div id="list">${listHtml()}</div>`;
 }
-function revItem(w){return `<div class="rv"><div class="wt">${esc(w.text)}</div><div class="meta">${w.book?esc(w.book)+' · ':''}${fmtd(w.ts)}</div></div>`}
+const BK=[['創世記'],['出エジプト記','出エジプト'],['レビ記'],['民数記'],['申命記'],['ヨシュア記','ヨシュア'],['裁き人','士師記'],['ルツ記','ルツ'],['サムエル第一'],['サムエル第二'],['列王第一'],['列王第二'],['歴代第一'],['歴代第二'],['エズラ記','エズラ'],['ネヘミヤ記','ネヘミヤ'],['エステル記','エステル'],['ヨブ記','ヨブ'],['詩編','詩篇'],['格言','箴言'],['伝道の書','コヘレト'],['ソロモンの歌','雅歌'],['イザヤ書','イザヤ'],['エレミヤ書','エレミヤ'],['哀歌'],['エゼキエル書','エゼキエル'],['ダニエル書','ダニエル'],['ホセア書','ホセア'],['ヨエル書','ヨエル'],['アモス書','アモス'],['オバデヤ書','オバデヤ'],['ヨナ書','ヨナ'],['ミカ書','ミカ'],['ナホム書','ナホム'],['ハバクク書','ハバクク'],['ゼパニヤ書','ゼパニヤ'],['ハガイ書','ハガイ'],['ゼカリヤ書','ゼカリヤ'],['マラキ書','マラキ'],['マタイ'],['マルコ'],['ルカ'],['ヨハネ'],['使徒'],['ローマ'],['コリント第一'],['コリント第二'],['ガラテヤ'],['エフェソス','エフェソ'],['フィリピ'],['コロサイ'],['テサロニケ第一'],['テサロニケ第二'],['テモテ第一'],['テモテ第二'],['テトス'],['フィレモン'],['ヘブライ'],['ヤコブ'],['ペテロ第一'],['ペテロ第二'],['ヨハネ第一'],['ヨハネ第二'],['ヨハネ第三'],['ユダ'],['啓示','黙示録']];
+const BKN=[];BK.forEach((a,i)=>a.forEach(n=>BKN.push([n,i])));BKN.sort((a,b)=>b[0].length-a[0].length);
+function refKey(b){b=(b||'').trim();for(const x of BKN)if(b.startsWith(x[0])){const m=b.slice(x[0].length).match(/\d+/);return x[1]*1000+(m?+m[0]:0)}return 1e6}
+function sortWords(l){const a=[...l];if(S.sort==='bible')a.sort((x,y)=>refKey(x.book)-refKey(y.book)||x.ts-y.ts);else if(S.sort==='old')a.sort((x,y)=>x.ts-y.ts);else a.sort((x,y)=>y.ts-x.ts);return a}
+function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${fmtd(w.ts)}</div></div>`}
 function reviewBody(){
   const q=S.q.trim().toLowerCase();
   const f=words.filter(w=>!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q));
   if(!f.length)return `<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する言葉がありません':'まだ言葉がありません'}</div>`;
-  if(S.vm==='new')return f.map(revItem).join('');
-  const sec=(t,l)=>{const open=!S.fold[t];return `<button class="gh" data-act="fold" data-v="${esc(t)}"><span>${t==='__none__'?'タグなし':'#'+esc(t)}</span><span class="sub">${l.length} ${open?'▾':'▸'}</span></button>${open?l.map(revItem).join(''):''}`};
+  if(S.vm==='new')return sortWords(f).map(revItem).join('');
+  const sec=(t,l)=>{const open=!S.fold[t];return `<button class="gh" data-act="fold" data-v="${esc(t)}"><span>${t==='__none__'?'タグなし':'#'+esc(t)}</span><span class="sub">${l.length} ${open?'▾':'▸'}</span></button>${open?sortWords(l).map(revItem).join(''):''}`};
   const none=f.filter(w=>!wtags(w).length);
   return allTags().filter(t=>f.some(w=>wtags(w).includes(t))).map(t=>sec(t,f.filter(w=>wtags(w).includes(t)))).join('')+(none.length?sec('__none__',none):'');
 }
 function viewReview(){
   return `<h1>言葉の一覧</h1>
-  <div class="row" style="margin-bottom:8px"><button class="chip ${S.vm==='tag'?'on':''}" data-act="vm" data-v="tag">タグ別</button><button class="chip ${S.vm==='new'?'on':''}" data-act="vm" data-v="new">新しい順</button><span class="sub" style="margin-left:auto">${words.length}個</span></div>
+  <div class="row" style="margin-bottom:8px"><button class="chip ${S.vm==='tag'?'on':''}" data-act="vm" data-v="tag">タグ別</button><button class="chip ${S.vm==='new'?'on':''}" data-act="vm" data-v="new">すべて</button><span class="sub" style="margin-left:auto">${words.length}個</span></div>
+  <div class="row" style="margin-bottom:8px"><span class="sub">並び順</span>${[['new','新しい順'],['old','古い順'],['bible','聖書の順']].map(x=>`<button class="chip ${S.sort===x[0]?'on':''}" data-act="sort" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <input id="rq" placeholder="言葉や箇所で検索" value="${esc(S.q)}"><div id="rlist">${reviewBody()}</div>`;
 }
 function backupCard(){return `<div class="card"><b>バックアップ</b><div class="sub" style="margin:4px 0 8px">機種変更や万一に備えて、ときどきコピーして、メモアプリなどに保管してください。</div><button class="btn ghost" data-act="bkout">データをコピーする</button><textarea id="bkin" placeholder="コピーしたデータをここに貼り付けて復元"></textarea><button class="btn ghost" data-act="bkin">貼り付けたデータで復元する</button></div>`}
@@ -162,7 +168,7 @@ document.addEventListener('click',e=>{
   if(a==='tab'){S.tab=v;S.arm=null;S.form=false}
   else if(a==='save'){putDay({id:selKey(),book:$('#book').value.trim()});toast('記録しました ✓')}
   else if(a==='undo'){if(S.arm==='undo'){delDay(selKey());S.arm=null}else S.arm='undo'}
-  else if(a==='goadd'){S.tab='words';S.form=true;S.draft={text:'',tl:[],ti:'',book:(days[selKey()]||{}).book||''}}
+  else if(a==='goadd'){S.tab='words';S.form=true;S.draft={text:'',tl:[],ti:'',book:''}}
   else if(a==='pickcat'){const l=S.draft.tl,i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1)}
   else if(a==='tagadd'){if(!parseTags(S.draft.ti).length)toast('タグの名前を入力してください');addTags()}
   else if(a==='cancel'){S.form=false}
@@ -171,6 +177,7 @@ document.addEventListener('click',e=>{
   else if(a==='filter'){S.tag=v;S.rand=null;S.tab='words';S.form=false}
   else if(a==='mprev'){S.cm--}
   else if(a==='planfill'){const b=$('#book');if(b)b.value=getPlan()[selDate().getDay()];return}
+  else if(a==='sort'){S.sort=v}
   else if(a==='seld'){S.sel=v;S.arm=null}
   else if(a==='planedit'){S.pe=true;S.pd=[...getPlan()]}
   else if(a==='plansave'){plan=S.pd.map(x=>x.trim());S.pe=false;persist('settings',{id:'plan',plan});toast('予定を保存しました')}
