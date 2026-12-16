@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>読書ノート</title>
+<html lang="ja"><head><meta charset="utf-8"><title>通読ノート</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -48,7 +48,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);b
 <main id="app"></main>
 <nav>
 <button class="tab" data-act="tab" data-v="today">📖 今日</button>
-<button class="tab" data-act="tab" data-v="words">✍️ 言葉</button>
+<button class="tab" data-act="tab" data-v="words">✍️ 聖句</button>
 <button class="tab" data-act="tab" data-v="review">📚 一覧</button>
 <button class="tab" data-act="tab" data-v="stats">📅 記録</button>
 </nav>
@@ -97,21 +97,21 @@ function viewToday(){
   const sk=selKey(),d=days[sk],now=new Date(),wd='日月火水木金土',td=isToday(),sd=selDate();
   const lbl=td?'今日':(sd.getMonth()+1)+'/'+sd.getDate()+'('+wd[sd.getDay()]+')';
   let dots='';for(let i=6;i>=0;i--){const x=addDays(now,-i),k=key(x);dots+=`<button class="dot wk ${days[k]?'on':''} ${k===sk?'sel':''}" data-act="seld" data-v="${k}"><span>${wd[x.getDay()]}</span><span>${x.getDate()}</span></button>`}
-  return `<h1>読書ノート</h1>
+  return `<h1>通読ノート</h1>
   <div class="card"><div class="sub">連続記録</div><div class="big">${streak()}<span style="font-size:16px"> 日</span></div><div style="margin:12px 0 8px" class="dots">${dots}</div><div class="sub">日付をタップすると、書き忘れた日の記録もできます</div></div>
   ${planCard()}<div class="card"><b>${d?lbl+'は記録済み ✓':lbl+'は読みましたか?'}</b>
   <input id="book" placeholder="読んだ箇所(例:詩編 23編)" value="${esc(d?d.book:'')}">
   <button class="btn" data-act="save">${d?'更新する':lbl+'の読書を記録する'}</button>
   ${d?`<button class="lnk" data-act="undo">${S.arm==='undo'?'本当に取り消す':lbl+'の記録を取り消す'}</button>`:''}</div>
-  <button class="btn ghost" data-act="goadd">言葉を保存する</button>`;
+  <button class="btn ghost" data-act="goadd">聖句を保存する</button>`;
 }
 function filtered(){const q=S.q.trim().toLowerCase();return words.filter(w=>(S.tag==='all'||wtags(w).includes(S.tag))&&(!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q)))}
 function wcard(w){
   return `<div class="card">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${wtags(w).map(t=>`<button class="tag" style="--h:${hue(t)};border:0;font:inherit;font-size:12px" data-act="filter" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}" style="margin-right:18px">編集</button><button class="lnk" data-act="delw" data-v="${esc(w.id)}">${S.arm===w.id?'本当に削除':'削除'}</button></div>`}
-function listHtml(){const f=filtered();return f.length?f.map(wcard).join(''):`<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する言葉がありません':'まだ言葉がありません。読んで心に残った言葉を保存しましょう。'}</div>`}
+function listHtml(){const f=filtered();return f.length?f.map(wcard).join(''):`<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する聖句がありません':'まだ聖句がありません。読んで心に残った聖句を保存しましょう。'}</div>`}
 function viewWords(){
   const dr=S.draft;
-  if(S.form)return `<h1>${dr.id?'言葉を編集':'言葉を保存'}</h1><div class="card"><textarea id="ftext" placeholder="心に残った言葉を書く">${esc(dr.text)}</textarea>
+  if(S.form)return `<h1>${dr.id?'聖句を編集':'聖句を保存'}</h1><div class="card"><textarea id="ftext" placeholder="心に残った聖句を書く">${esc(dr.text)}</textarea>
   <input id="fbook" placeholder="読んだ箇所(例:詩編 23編)" value="${esc(dr.book)}">
   <div class="sub" style="margin-top:8px">選んだタグ</div>
   <div class="row" style="margin:4px 0">${dr.tl.length?dr.tl.map(t=>`<button class="chip on" data-act="pickcat" data-v="${esc(t)}">#${esc(t)} ✕</button>`).join(''):'<span class="sub">まだ選んでいません</span>'}</div>
@@ -120,8 +120,8 @@ function viewWords(){
   <div class="row" style="flex-wrap:nowrap"><input id="ftag" placeholder="例:感動(#は不要)" value="${esc(dr.ti)}" style="margin:0"><button class="chip" data-act="tagadd" style="white-space:nowrap;padding:10px 16px">追加</button></div>
   <button class="btn" data-act="saveword">${dr.id?'変更を保存する':'保存する'}</button><button class="btn ghost" data-act="cancel">キャンセル</button></div>`;
   const r=S.rand&&words.find(w=>w.id===S.rand);
-  return `<h1>言葉</h1><button class="btn" data-act="goadd" style="margin:0 0 10px">＋ 言葉を追加</button>
-  <input id="q" placeholder="言葉や箇所で検索" value="${esc(S.q)}">
+  return `<h1>聖句</h1><button class="btn" data-act="goadd" style="margin:0 0 10px">＋ 聖句を追加</button>
+  <input id="q" placeholder="聖句や箇所で検索" value="${esc(S.q)}">
   <div class="row" style="margin:6px 0 12px"><button class="chip ${S.tag==='all'?'on':''}" data-act="filter" data-v="all">すべて</button>${allTags().map(t=>`<button class="chip ${S.tag===t?'on':''}" data-act="filter" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}</div>
   <button class="btn ghost" data-act="rand" style="margin:0 0 12px">🎲 ランダムで見返す</button>
   ${r?`<div style="border-left:4px solid var(--acc);padding-left:8px;margin-bottom:12px">${wcard(r)}</div>`:''}
@@ -131,21 +131,22 @@ const BK=[['創世記','創'],['出エジプト記','出エジプト','出'],['�
 const BKN=[];BK.forEach((a,i)=>a.forEach(n=>BKN.push([n,i])));BKN.sort((a,b)=>b[0].length-a[0].length);
 function refKey(b){b=(b||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();for(const x of BKN)if(b.startsWith(x[0])){const m=b.slice(x[0].length).match(/\d+/);return x[1]*1000+(m?+m[0]:0)}return 1e6}
 function sortWords(l){const a=[...l];if(S.sort==='bible')a.sort((x,y)=>refKey(x.book)-refKey(y.book)||x.ts-y.ts);else if(S.sort==='old')a.sort((x,y)=>x.ts-y.ts);else a.sort((x,y)=>y.ts-x.ts);return a}
-function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${S.vm==='new'?wtags(w).map(t=>'#'+esc(t)).join(' ')+(wtags(w).length?' · ':''):''}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}">編集</button></div>`}
+function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${S.vm==='new'?wtags(w).map(t=>`<span class="tag" style="--h:${hue(t)}">#${esc(t)}</span>`).join('')+(wtags(w).length?'· ':''):''}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}">編集</button></div>`}
 function reviewBody(){
   const q=S.q.trim().toLowerCase();
   const f=words.filter(w=>!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q));
-  if(!f.length)return `<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する言葉がありません':'まだ言葉がありません'}</div>`;
+  if(!f.length)return `<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する聖句がありません':'まだ聖句がありません'}</div>`;
   if(S.vm==='new')return sortWords(f).map(revItem).join('');
-  const sec=(t,l)=>{const open=!S.fold[t];return `<button class="gh" data-act="fold" data-v="${esc(t)}"><span>${t==='__none__'?'タグなし':'#'+esc(t)}</span><span class="sub">${l.length} ${open?'▾':'▸'}</span></button>${open?sortWords(l).map(revItem).join(''):''}`};
+  const sec=(t,l)=>{const open=!S.fold[t];return `<button class="gh" data-act="fold" data-v="${esc(t)}"><span${t==='__none__'?'':` class="tag" style="--h:${hue(t)};font-size:15px;padding:3px 14px;margin:0"`}>${t==='__none__'?'タグなし':'#'+esc(t)}</span><span class="sub">${l.length} ${open?'▾':'▸'}</span></button>${open?sortWords(l).map(revItem).join(''):''}`};
   const none=f.filter(w=>!wtags(w).length);
   return allTags().filter(t=>f.some(w=>wtags(w).includes(t))).map(t=>sec(t,f.filter(w=>wtags(w).includes(t)))).join('')+(none.length?sec('__none__',none):'');
 }
 function viewReview(){
-  return `<h1>言葉の一覧</h1>
+  return `<h1>聖句の一覧</h1>
   <div class="row" style="margin-bottom:8px"><button class="chip ${S.vm==='tag'?'on':''}" data-act="vm" data-v="tag">タグ別</button><button class="chip ${S.vm==='new'?'on':''}" data-act="vm" data-v="new">すべて</button><span class="sub" style="margin-left:auto">${words.length}個</span></div>
   <div class="row" style="margin-bottom:8px"><span class="sub">並び順</span>${[['new','新しい順'],['old','古い順'],['bible','聖書の順']].map(x=>`<button class="chip ${S.sort===x[0]?'on':''}" data-act="sort" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-  <input id="rq" placeholder="言葉や箇所で検索" value="${esc(S.q)}"><div id="rlist">${reviewBody()}</div>`;
+  ${S.vm==='tag'?'<div class="row" style="margin-bottom:8px"><button class="chip" data-act="foldall">すべて閉じる</button><button class="chip" data-act="unfoldall">すべて開く</button></div>':''}
+  <input id="rq" placeholder="聖句や箇所で検索" value="${esc(S.q)}"><div id="rlist">${reviewBody()}</div>`;
 }
 function backupCard(){return `<div class="card"><b>バックアップ</b><div class="sub" style="margin:4px 0 8px">機種変更や万一に備えて、ときどきコピーして、メモアプリなどに保管してください。</div><button class="btn ghost" data-act="bkout">データをコピーする</button><textarea id="bkin" placeholder="コピーしたデータをここに貼り付けて復元"></textarea><button class="btn ghost" data-act="bkin">貼り付けたデータで復元する</button></div>`}
 function viewStats(){
@@ -156,7 +157,7 @@ function viewStats(){
   const rl=recs.map(r=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span class="sub">${+r.id.slice(5,7)}/${+r.id.slice(8)}</span><span>${esc(r.book||'—')}</span></div>`).join('');
   let det='';if(S.cd){const dd=new Date(S.cd+'T00:00:00'),r=days[S.cd],ok7=[0,1,2,3,4,5,6].map(i=>key(addDays(now,-i))).includes(S.cd);det=`<div class="card"><div class="sub">${dd.getMonth()+1}/${dd.getDate()}(${'日月火水木金土'[dd.getDay()]})</div>${r&&r.book?`<div class="ref" style="font-size:20px;margin:4px 0 0">📖 ${esc(r.book)}</div>`:`<div style="margin-top:4px">${r?'読みました(箇所の記入なし)':'この日の記録はありません'}</div>`}${ok7?`<button class="lnk" data-act="goday" data-v="${S.cd}">この日の記録を入力・編集する</button>`:''}</div>`}
   const st=(n,l)=>`<div class="card"><div class="big" style="font-size:26px">${n}</div><div class="sub">${l}</div></div>`;
-  return `<h1>記録</h1><div class="stats">${st(streak()+'日','連続記録')}${st(best()+'日','最長記録')}${st(ks.length+'日','読んだ日数')}${st(words.length+'個','保存した言葉')}</div>
+  return `<h1>記録</h1><div class="stats">${st(streak()+'日','連続記録')}${st(best()+'日','最長記録')}${st(ks.length+'日','読んだ日数')}${st(words.length+'個','保存した聖句')}</div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="chip" data-act="mprev">◀</button><b style="font-size:18px">${y}年${mo+1}月</b><button class="chip" data-act="mnext" ${S.cm>=0?'disabled style="opacity:.3"':''}>▶</button></div>
   <div class="dots" style="margin-bottom:6px">${[...'日月火水木金土'].map(c=>`<div class="sub">${c}</div>`).join('')}</div><div class="dots">${g}</div>
   <div class="sub" style="margin-top:10px">${mo+1}月は ${recs.length}日 読みました</div></div>
@@ -175,12 +176,14 @@ document.addEventListener('click',e=>{
   else if(a==='pickcat'){const l=S.draft.tl,i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1)}
   else if(a==='tagadd'){if(!parseTags(S.draft.ti).length)toast('タグの名前を入力してください');addTags()}
   else if(a==='cancel'){S.form=false;if(S.back){S.tab=S.back;S.back=null}}
-  else if(a==='saveword'){const x=S.draft;if(!x.text.trim()){toast('言葉を入力してください');return}
+  else if(a==='saveword'){const x=S.draft;if(!x.text.trim()){toast('聖句を入力してください');return}
     const o=x.id?words.find(w=>w.id===x.id):null;putWord({id:x.id||'w'+Date.now().toString(36),text:x.text.trim(),tags:(addTags(),x.tl.slice()),book:x.book.trim(),ts:o?o.ts:Date.now()});S.form=false;if(S.back){S.tab=S.back;S.back=null}toast('保存しました')}
   else if(a==='filter'){S.tag=v;S.rand=null;S.tab='words';S.form=false}
   else if(a==='mprev'){S.cm--;S.cd=null}
   else if(a==='planfill'){const b=$('#book');if(b)b.value=getPlan()[selDate().getDay()];return}
   else if(a==='sort'){S.sort=v}
+  else if(a==='foldall'){allTags().forEach(t=>{S.fold[t]=true});S.fold['__none__']=true}
+  else if(a==='unfoldall'){S.fold={}}
   else if(a==='editw'){const w=words.find(x=>x.id===v);if(w){S.back=S.tab;S.tab='words';S.form=true;S.arm=null;S.draft={id:w.id,text:w.text||'',tl:[...wtags(w)],ti:'',book:w.book||''}}}
   else if(a==='cday'){S.cd=(S.cd===v?null:v)}
   else if(a==='goday'){S.sel=v;S.tab='today';S.arm=null}
@@ -195,7 +198,7 @@ document.addEventListener('click',e=>{
   else if(a==='vm'){S.vm=v}
   else if(a==='fold'){S.fold[v]=!S.fold[v]}
   else if(a==='mnext'){if(S.cm<0){S.cm++;S.cd=null}}
-  else if(a==='rand'){const f=filtered();if(f.length)S.rand=f[Math.floor(Math.random()*f.length)].id;else toast('言葉がありません')}
+  else if(a==='rand'){const f=filtered();if(f.length)S.rand=f[Math.floor(Math.random()*f.length)].id;else toast('聖句がありません')}
   else if(a==='delw'){if(S.arm===v){delWord(v);S.arm=null;if(S.rand===v)S.rand=null}else S.arm=v}
   render();
 });
