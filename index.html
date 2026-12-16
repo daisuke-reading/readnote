@@ -105,18 +105,18 @@ function viewToday(){
 }
 function filtered(){const q=S.q.trim().toLowerCase();return words.filter(w=>(S.tag==='all'||wtags(w).includes(S.tag))&&(!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q)))}
 function wcard(w){
-  return `<div class="card">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${wtags(w).map(t=>`<button class="tag" style="--h:${hue(t)};border:0;font:inherit;font-size:12px" data-act="filter" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}${fmtd(w.ts)}</div><button class="lnk" data-act="delw" data-v="${esc(w.id)}">${S.arm===w.id?'本当に削除':'削除'}</button></div>`}
+  return `<div class="card">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${wtags(w).map(t=>`<button class="tag" style="--h:${hue(t)};border:0;font:inherit;font-size:12px" data-act="filter" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}" style="margin-right:18px">編集</button><button class="lnk" data-act="delw" data-v="${esc(w.id)}">${S.arm===w.id?'本当に削除':'削除'}</button></div>`}
 function listHtml(){const f=filtered();return f.length?f.map(wcard).join(''):`<div class="sub" style="text-align:center;padding:24px 0">${words.length?'該当する言葉がありません':'まだ言葉がありません。読んで心に残った言葉を保存しましょう。'}</div>`}
 function viewWords(){
   const dr=S.draft;
-  if(S.form)return `<h1>言葉を保存</h1><div class="card"><textarea id="ftext" placeholder="心に残った言葉を書く">${esc(dr.text)}</textarea>
+  if(S.form)return `<h1>${dr.id?'言葉を編集':'言葉を保存'}</h1><div class="card"><textarea id="ftext" placeholder="心に残った言葉を書く">${esc(dr.text)}</textarea>
   <input id="fbook" placeholder="読んだ箇所(例:詩編 23編)" value="${esc(dr.book)}">
   <div class="sub" style="margin-top:8px">選んだタグ</div>
   <div class="row" style="margin:4px 0">${dr.tl.length?dr.tl.map(t=>`<button class="chip on" data-act="pickcat" data-v="${esc(t)}">#${esc(t)} ✕</button>`).join(''):'<span class="sub">まだ選んでいません</span>'}</div>
   ${(()=>{const o=allTags().filter(t=>!dr.tl.includes(t));return o.length?`<div class="sub" style="margin-top:8px">今までのタグから選ぶ(タップで追加)</div><div class="row" style="margin:4px 0">${o.map(t=>`<button class="chip" data-act="pickcat" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''})()}
   <div class="sub" style="margin-top:8px">新しいタグを作る(1つずつ入力して「追加」)</div>
   <div class="row" style="flex-wrap:nowrap"><input id="ftag" placeholder="例:感動(#は不要)" value="${esc(dr.ti)}" style="margin:0"><button class="chip" data-act="tagadd" style="white-space:nowrap;padding:10px 16px">追加</button></div>
-  <button class="btn" data-act="saveword">保存する</button><button class="btn ghost" data-act="cancel">キャンセル</button></div>`;
+  <button class="btn" data-act="saveword">${dr.id?'変更を保存する':'保存する'}</button><button class="btn ghost" data-act="cancel">キャンセル</button></div>`;
   const r=S.rand&&words.find(w=>w.id===S.rand);
   return `<h1>言葉</h1><button class="btn" data-act="goadd" style="margin:0 0 10px">＋ 言葉を追加</button>
   <input id="q" placeholder="言葉や箇所で検索" value="${esc(S.q)}">
@@ -129,7 +129,7 @@ const BK=[['創世記'],['出エジプト記','出エジプト'],['レビ記'],[
 const BKN=[];BK.forEach((a,i)=>a.forEach(n=>BKN.push([n,i])));BKN.sort((a,b)=>b[0].length-a[0].length);
 function refKey(b){b=(b||'').trim();for(const x of BKN)if(b.startsWith(x[0])){const m=b.slice(x[0].length).match(/\d+/);return x[1]*1000+(m?+m[0]:0)}return 1e6}
 function sortWords(l){const a=[...l];if(S.sort==='bible')a.sort((x,y)=>refKey(x.book)-refKey(y.book)||x.ts-y.ts);else if(S.sort==='old')a.sort((x,y)=>x.ts-y.ts);else a.sort((x,y)=>y.ts-x.ts);return a}
-function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${fmtd(w.ts)}</div></div>`}
+function revItem(w){return `<div class="rv">${w.book?`<div class="ref">📖 ${esc(w.book)}</div>`:''}<div class="wt">${esc(w.text)}</div><div class="meta">${S.vm==='new'?wtags(w).map(t=>'#'+esc(t)).join(' ')+(wtags(w).length?' · ':''):''}${fmtd(w.ts)}</div><button class="lnk" data-act="editw" data-v="${esc(w.id)}">編集</button></div>`}
 function reviewBody(){
   const q=S.q.trim().toLowerCase();
   const f=words.filter(w=>!q||((w.text||'')+(w.book||'')+wtags(w).join(' ')).toLowerCase().includes(q));
@@ -165,19 +165,20 @@ function render(){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
-  if(a==='tab'){S.tab=v;S.arm=null;S.form=false}
+  if(a==='tab'){S.tab=v;S.arm=null;S.form=false;S.back=null}
   else if(a==='save'){putDay({id:selKey(),book:$('#book').value.trim()});toast('記録しました ✓')}
   else if(a==='undo'){if(S.arm==='undo'){delDay(selKey());S.arm=null}else S.arm='undo'}
-  else if(a==='goadd'){S.tab='words';S.form=true;S.draft={text:'',tl:[],ti:'',book:''}}
+  else if(a==='goadd'){S.tab='words';S.form=true;S.back=null;S.draft={text:'',tl:[],ti:'',book:''}}
   else if(a==='pickcat'){const l=S.draft.tl,i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1)}
   else if(a==='tagadd'){if(!parseTags(S.draft.ti).length)toast('タグの名前を入力してください');addTags()}
-  else if(a==='cancel'){S.form=false}
+  else if(a==='cancel'){S.form=false;if(S.back){S.tab=S.back;S.back=null}}
   else if(a==='saveword'){const x=S.draft;if(!x.text.trim()){toast('言葉を入力してください');return}
-    putWord({id:'w'+Date.now().toString(36),text:x.text.trim(),tags:(addTags(),x.tl.slice()),book:x.book.trim(),ts:Date.now()});S.form=false;toast('保存しました')}
+    const o=x.id?words.find(w=>w.id===x.id):null;putWord({id:x.id||'w'+Date.now().toString(36),text:x.text.trim(),tags:(addTags(),x.tl.slice()),book:x.book.trim(),ts:o?o.ts:Date.now()});S.form=false;if(S.back){S.tab=S.back;S.back=null}toast('保存しました')}
   else if(a==='filter'){S.tag=v;S.rand=null;S.tab='words';S.form=false}
   else if(a==='mprev'){S.cm--}
   else if(a==='planfill'){const b=$('#book');if(b)b.value=getPlan()[selDate().getDay()];return}
   else if(a==='sort'){S.sort=v}
+  else if(a==='editw'){const w=words.find(x=>x.id===v);if(w){S.back=S.tab;S.tab='words';S.form=true;S.arm=null;S.draft={id:w.id,text:w.text||'',tl:[...wtags(w)],ti:'',book:w.book||''}}}
   else if(a==='seld'){S.sel=v;S.arm=null}
   else if(a==='planedit'){S.pe=true;S.pd=[...getPlan()]}
   else if(a==='plansave'){plan=S.pd.map(x=>x.trim());S.pe=false;persist('settings',{id:'plan',plan});toast('予定を保存しました')}
